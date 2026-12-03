@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+### Owlbear extension (2.3.13)
+- **Spawned tokens match creature size:** Large monsters spawn 2×2, Huge 3×3 and Gargantuan 4×4. Everything else, including names not in the monster list, is one square.
+
 ### Owlbear extension (2.3.12)
 - **Hidden tokens stay secret:** players no longer see roll animations on tokens the GM has hidden.
 - **Spawn errors are shown:** a failed spawn now says why (bad token name, no such picture, no scene open).

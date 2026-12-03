@@ -4,6 +4,15 @@ import OBR, { buildImage } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk
 const BASE = 'https://geezsheets-default-rtdb.firebaseio.com/gmspawn/gaia';
 const TOKENS = 'https://geezjonny.github.io/GeezSheets/tokens/';
 const MAX_AGE = 2 * 60 * 1000;
+const MONSTERS = 'https://geezjonny.github.io/Geez3DVTT/sheets/data/monsters.json';
+const SQUARES = { Large: 2, Huge: 3, Gargantuan: 4 };   // everything else, and names not in the list, is 1
+const plain = (s) => s.toLowerCase().replace(/[^a-z]/g, '');   // also drops the number in pirate1
+let sizes;
+async function squares(token) {
+  sizes ??= fetch(MONSTERS).then((r) => r.json()).then((l) => new Map(l.map((m) => [plain(m.name), SQUARES[m.size]])))
+    .catch(() => { sizes = undefined; return new Map(); });   // list unreachable: spawn at 1 and retry next time
+  return (await sizes).get(plain(token.replace(/\.png$/i, ''))) || 1;
+}
 const seen = new Set();
 const pretty = (t) => t.replace(/\.png$/i, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -19,13 +28,14 @@ async function spawn(id, req) {
   const [w, h] = await Promise.all([OBR.viewport.getWidth(), OBR.viewport.getHeight()]);
   const mid = await OBR.viewport.inverseTransformPoint({ x: w / 2, y: h / 2 });
   const url = TOKENS + encodeURIComponent(token), name = pretty(token), cols = Math.ceil(Math.sqrt(count));
-  // Owlbear draws the file's real pixels, so the size has to be read from it: one cell = its longer side.
+  const size = await squares(token), step = size * dpi;
+  // Owlbear draws the file's real pixels, so the size has to be read from it: longer side = the creature's squares.
   const pic = new Image(); pic.src = url; await pic.decode().catch(() => { throw Error('no token picture with that name'); });
   const pw = pic.naturalWidth, ph = pic.naturalHeight, px = Math.max(pw, ph);
   const items = [];
   for (let i = 0; i < count; i++) {
-    items.push(buildImage({ url, mime: 'image/png', width: pw, height: ph }, { dpi: px, offset: { x: pw / 2, y: ph / 2 } })
-      .position({ x: mid.x + ((i % cols) - (cols - 1) / 2) * dpi, y: mid.y + (Math.floor(i / cols) - (Math.ceil(count / cols) - 1) / 2) * dpi })
+    items.push(buildImage({ url, mime: 'image/png', width: pw, height: ph }, { dpi: px / size, offset: { x: pw / 2, y: ph / 2 } })
+      .position({ x: mid.x + ((i % cols) - (cols - 1) / 2) * step, y: mid.y + (Math.floor(i / cols) - (Math.ceil(count / cols) - 1) / 2) * step })
       .layer('CHARACTER').name(count > 1 ? `${name} ${i + 1}` : name).build());
   }
   await OBR.scene.items.addItems(items);
