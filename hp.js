@@ -122,25 +122,42 @@ export function hpBars(role) {
 }
 
 // Roll results on the token: companion.html publishes each character's latest roll to Firebase (gmroll/gaia/<sheet id>);
-// every client shows it for a few seconds as a local label above the matching token.
+// every client tumbles a number over the matching token's picture, then holds the result for a few seconds.
+// Drawn as a shape and text (not a label) so it is sized with the token at any zoom.
 const ROLLS = 'https://geezsheets-default-rtdb.firebaseio.com/gmroll/gaia.json', ROLLTAG = 'com.geezsheets/roll';
+const TUMBLES = 10, TICK = 90, HOLD = 5000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function rollBubbles() {
-    const seen = new Map(); let first = true;
+    const seen = new Map(), latest = new Map(); let first = true;
     async function show(id, r) {
         if (!(await OBR.scene.isReady())) return;
         const dpi = await OBR.scene.grid.getDpi();
         const t = (await OBR.scene.items.getItems((i) => (i.layer === 'CHARACTER' || i.layer === 'MOUNT') && i.type === 'IMAGE'))
             .find((i) => who(i)?.id === id);
         if (!t) return;
+        const run = {}; latest.set(t.id, run);   // a newer roll on this token takes over
         const old = await OBR.scene.local.getItems((i) => i.metadata[ROLLTAG] === t.id);
         if (old.length) await OBR.scene.local.deleteItems(old.map((i) => i.id));
-        const b = box(t, dpi), nat = r.nat === 20 ? ' ★' : r.nat === 1 ? ' ✖' : '';
-        const label = buildLabel().plainText(`${r.label}: ${r.total}${nat}${r.detail && r.detail !== String(r.total) ? ` (${r.detail})` : ''}`).position({ x: b.x + b.w / 2, y: b.y })
-            .fontSize(Math.round(dpi * 0.22)).backgroundColor(r.nat === 20 ? '#166534' : r.nat === 1 ? '#7f1d1d' : '#1e293b')
-            .backgroundOpacity(0.92).pointerDirection('DOWN').pointerHeight(Math.round(dpi * 0.08))
-            .attachedTo(t.id).locked(true).disableHit(true).disableAttachmentBehavior(NO).layer('TEXT').metadata({ [ROLLTAG]: t.id }).build();
-        await OBR.scene.local.addItems([label]);
-        setTimeout(() => OBR.scene.local.deleteItems([label.id]).catch(() => {}), 7000);
+        const b = box(t, dpi), d = Math.min(b.w, b.h) * 0.7, c = { x: b.x + b.w / 2, y: b.y + b.h * 0.42 };
+        const common = (it) => it.attachedTo(t.id).locked(true).disableHit(true).disableAttachmentBehavior(NO).visible(true).metadata({ [ROLLTAG]: t.id }).build();
+        const tumble = () => String(1 + Math.floor(Math.random() * 20));
+        const disc = common(buildShape().shapeType('CIRCLE').position(c).width(d).height(d)
+            .fillColor('#1e293b').fillOpacity(0.85).strokeColor('#ffffff').strokeOpacity(1).strokeWidth(d * 0.05).layer('ATTACHMENT'));
+        const num = common(buildText().textType('PLAIN').plainText(tumble()).position({ x: c.x - d / 2, y: c.y - d / 2 }).width(d).height(d)
+            .fontSize(Math.round(d * 0.55)).fontWeight(700).lineHeight(1).textAlign('CENTER').textAlignVertical('MIDDLE')
+            .fillColor('#ffffff').strokeColor('#000000').strokeWidth(2).layer('TEXT'));
+        await OBR.scene.local.addItems([disc, num]);
+        const write = (text) => OBR.scene.local.updateItems([num.id], (ds) => { for (const i of ds) i.text.plainText = text; });
+        for (let k = 0; k < TUMBLES; k++) {
+            await sleep(TICK);
+            if (latest.get(t.id) !== run) return;
+            await write(tumble());
+        }
+        await write(String(r.total));
+        const color = r.nat === 20 ? '#166534' : r.nat === 1 ? '#7f1d1d' : null;
+        if (color) await OBR.scene.local.updateItems([disc.id], (ds) => { for (const i of ds) i.style.fillColor = color; });
+        await sleep(HOLD);
+        await OBR.scene.local.deleteItems([disc.id, num.id]);
     }
     stream(ROLLS, (all) => {
         for (const [id, r] of Object.entries(all || {})) {

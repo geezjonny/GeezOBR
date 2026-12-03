@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+### Owlbear extension (2.3.10)
+- **Rolls on the token picture:** a companion roll now tumbles on the token for a moment, then shows the total for 5 seconds (green for a natural 20, red for a natural 1). It scales with the map, replacing the oversized text bubble.
+
 ### Owlbear extension (2.3.9)
 - **Monster movement range:** monster speeds load again, from the monster list in Geez3DVtt.
 - **dd2vtt to PNG:** `dd2png.html` turns a dd2vtt file into a picture to drag into Owlbear, with the grid size in the file name.

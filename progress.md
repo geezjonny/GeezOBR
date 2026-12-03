@@ -1,7 +1,10 @@
 # Progress
 
 ## 2026-12-03
+- 2.3.10: rolls now animate on the token picture instead of an oversized label (`hp.js`, `roll.test.mjs`).
+- Dry run in the "Dungeons and Disney" room (on 2.3.9): HP bar, weather and token spawn worked. Not tried: dd2vtt import, movement range.
+- Watch: two GM tabs may each handle a spawn request (untested).
 - Moved the local folder back out of `Archive/`.
 - 2.3.9: fixed monster speeds (monsters.json now loaded from Geez3DVtt); added `dd2png.html` converter and `dd2png.test.mjs`.
-- Checked the companion bridge from code and live data (HP bars, rolls, weather, spawn). Not yet tried in an Owlbear room.
-- Left: dry run in a room; token pictures still load from GeezSheets/tokens; `water.test.mjs` fails on CRLF checkouts (test only).
+- Checked the companion bridge from code and live data (HP bars, rolls, weather, spawn). (Room test below.)
+- Left: check the new roll animation in the room; token pictures still load from GeezSheets/tokens; `water.test.mjs` fails on CRLF checkouts (test only).
