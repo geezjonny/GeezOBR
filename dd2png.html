@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>dd2vtt to PNG</title>
+<style>
+  body { font: 16px system-ui; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; border: 2px dashed #888; border-radius: 8px; padding: 2rem; text-align: center; }
+</style>
+<h1>dd2vtt to PNG</h1>
+<label id="drop">Drop .dd2vtt files here, or pick them:<br><br><input id="pick" type="file" accept=".dd2vtt,.uvtt,.df2vtt" multiple></label>
+<ul id="log" aria-live="polite"></ul>
+<script>
+const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+
+// Writes the PNG's pHYs chunk (one grid square = one inch), replacing any the file already has.
+function setPPI(png, ppi) {
+  const chunk = new Uint8Array(21), v = new DataView(chunk.buffer), ppm = Math.round(ppi / 0.0254);
+  v.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4); v.setUint32(8, ppm); v.setUint32(12, ppm); chunk[16] = 1;
+  v.setUint32(17, crc(chunk.subarray(4, 17)));
+  const parts = [png.subarray(0, 8)], src = new DataView(png.buffer, png.byteOffset);
+  for (let at = 8; at < png.length;) {
+    const end = at + 12 + src.getUint32(at), type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    if (type !== 'pHYs') parts.push(png.subarray(at, end));
+    if (type === 'IHDR') parts.push(chunk);
+    at = end;
+  }
+  return new Blob(parts, { type: 'image/png' });
+}
+
+async function convert(file) {
+  const j = JSON.parse(await file.text()), ppg = Number(j.resolution?.pixels_per_grid);
+  if (!j.image || !(ppg > 0)) throw new Error('no image or pixels_per_grid in this file');
+  let bytes = Uint8Array.from(atob(j.image.replace(/^data:[^,]*,/, '')), (c) => c.charCodeAt(0));
+  const original = bytes;
+  if (bytes[0] !== 0x89) {   // WebP or JPEG inside: re-save as PNG
+    const bmp = await createImageBitmap(new Blob([bytes])), c = new OffscreenCanvas(bmp.width, bmp.height);
+    c.getContext('2d').drawImage(bmp, 0, 0);
+    bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+  }
+  const head = new DataView(bytes.buffer), cols = +(head.getUint32(16) / ppg).toFixed(2), rows = +(head.getUint32(20) / ppg).toFixed(2);
+  // Owlbear reads the grid size from "WxH" in the file name.
+  const base = `${file.name.replace(/\.[^.]+$/, '')} ${cols}x${rows}`, mb = (b) => (b.length / 1048576).toFixed(1) + ' MB';
+  const link = (blob, ext) => Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: base + ext, textContent: base + ext });
+  const png = link(setPPI(bytes, ppg), '.png'), note = ` (${ppg} px per square, ${mb(bytes)})`;
+  // Owlbear's lower plans refuse images over 25 MB; the WebP / JPEG inside the file is the same picture, much smaller.
+  if (bytes.length <= 25 * 1048576 || original === bytes) { png.click(); return [png, note]; }
+  const small = link(new Blob([original]), original[0] === 0xff ? '.jpg' : '.webp');
+  small.click();
+  return [small, ` (${ppg} px per square, ${mb(original)}; use this one, the PNG is over 25 MB: ) `, png, note];
+}
+
+async function run(files) {
+  for (const f of files) {
+    const li = document.getElementById('log').appendChild(document.createElement('li'));
+    try { li.append(...await convert(f)); } catch (e) { li.textContent = `${f.name}: ${e.message}`; }
+  }
+}
+document.getElementById('pick').onchange = (e) => run([...e.target.files]);
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => { e.preventDefault(); run([...e.dataTransfer.files]); });
+</script>

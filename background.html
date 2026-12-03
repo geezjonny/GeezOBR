@@ -204,7 +204,7 @@ OBR.onReady(async () => {
   async function speedOf(tok) {
     const names = [tok.text?.plainText, tok.name].map(plain).filter(Boolean);
     if (who(tok)?.speed) return who(tok).speed;   // the live sheet, same match as the HP bars
-    monsters ??= fetch(page('../data/monsters.json')).then((r) => r.json()).then((l) => new Map(l.map((m) => [plain(m.name), feet(m.speed)]))).catch(() => new Map());
+    monsters ??= fetch('https://geezjonny.github.io/Geez3DVTT/sheets/data/monsters.json').then((r) => r.json()).then((l) => new Map(l.map((m) => [plain(m.name), feet(m.speed)]))).catch(() => new Map());
     const m = await monsters;
     return names.map((n) => m.get(n)).find(Boolean) || 30;
   }

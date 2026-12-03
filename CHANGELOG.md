@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03
+
+### Owlbear extension (2.3.9)
+- **Monster movement range:** monster speeds load again, from the monster list in Geez3DVtt.
+- **dd2vtt to PNG:** `dd2png.html` turns a dd2vtt file into a picture to drag into Owlbear, with the grid size in the file name.
+
 ## 2026-11-22
 
 ### Owlbear extension (2.3.8)
