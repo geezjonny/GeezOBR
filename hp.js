@@ -127,12 +127,12 @@ export function hpBars(role) {
 const ROLLS = 'https://geezsheets-default-rtdb.firebaseio.com/gmroll/gaia.json', ROLLTAG = 'com.geezsheets/roll';
 const TUMBLES = 10, TICK = 90, HOLD = 5000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export function rollBubbles() {
+export function rollBubbles(role) {
     const seen = new Map(), latest = new Map(); let first = true;
     async function show(id, r) {
         if (!(await OBR.scene.isReady())) return;
         const dpi = await OBR.scene.grid.getDpi();
-        const t = (await OBR.scene.items.getItems((i) => (i.layer === 'CHARACTER' || i.layer === 'MOUNT') && i.type === 'IMAGE'))
+        const t = (await OBR.scene.items.getItems((i) => (i.layer === 'CHARACTER' || i.layer === 'MOUNT') && i.type === 'IMAGE' && (i.visible || role === 'GM')))
             .find((i) => who(i)?.id === id);
         if (!t) return;
         const run = {}; latest.set(t.id, run);   // a newer roll on this token takes over

@@ -2,6 +2,11 @@
 
 ## 2026-12-03
 
+### Owlbear extension (2.3.12)
+- **Hidden tokens stay secret:** players no longer see roll animations on tokens the GM has hidden.
+- **Spawn errors are shown:** a failed spawn now says why (bad token name, no such picture, no scene open).
+- **Clearer dd2vtt import:** the panel says which options apply to "New scene" and which to "Add to this scene".
+
 ### Owlbear extension (2.3.11)
 - **Spawned tokens are clickable again:** large token pictures (the pirates among them) now spawn one square wide with the click area over the whole picture. Delete and respawn any broken ones.
 

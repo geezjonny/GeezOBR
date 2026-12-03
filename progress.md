@@ -1,6 +1,8 @@
 # Progress
 
 ## 2026-12-03
+- 2.3.12: players no longer see roll animations on hidden tokens (`hp.js`, `background.html`); failed spawns show a notification (`spawn.js`); import panel explains "New scene" vs "Add to this scene".
+- Left: check 2.3.12 in the room. `water.test.mjs` still fails here.
 - 2.3.11: spawner reads each picture's real size (`spawn.js`, `spawn.test.mjs`); bigger-than-256px tokens could only be clicked near the top-left (confirmed on the pirate in the room).
 - Left: respawn the pirate in the room and check it.
 - 2.3.10: rolls now animate on the token picture instead of an oversized label (`hp.js`, `roll.test.mjs`).
