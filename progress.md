@@ -1,6 +1,8 @@
 # Progress
 
 ## 2026-12-03
+- 2.3.14: spawner loads token pictures from Geez3DVtt `token/`; the battle map library moved there too (GeezSheets keeps its copies). Not tried in the room.
+- Open: loading the open OBR map in gm-companion (picture view or playable board).
 - Tested 2.3.13 in the "Dungeons and Disney" room: ogre spawned 2x2, goblin 1x1; test tokens deleted. Earlier 1x1 spawns were likely cached `spawn.js`: wait 10 min after a release, then reload GM tabs.
 - Left: Huge/Gargantuan not tried live; two GM tabs spawning at once untested.
 - 2.3.13: spawner sizes tokens from the monster list (`spawn.js`, `spawn.test.mjs`). Names not in the list stay 1x1; spawns are not snapped to the grid.

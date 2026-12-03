@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+### Owlbear extension (2.3.14)
+- **Token pictures load from Geez3DVtt:** newly spawned tokens no longer use the GeezSheets copies.
+
 ### Owlbear extension (2.3.13)
 - **Spawned tokens match creature size:** Large monsters spawn 2×2, Huge 3×3 and Gargantuan 4×4. Everything else, including names not in the monster list, is one square.
 

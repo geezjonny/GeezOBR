@@ -2,7 +2,7 @@
 // The GM's OBR client turns each request into token images at the centre of the view, then deletes the request.
 import OBR, { buildImage } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
 const BASE = 'https://geezsheets-default-rtdb.firebaseio.com/gmspawn/gaia';
-const TOKENS = 'https://geezjonny.github.io/GeezSheets/tokens/';
+const TOKENS = 'https://geezjonny.github.io/Geez3DVTT/token/';
 const MAX_AGE = 2 * 60 * 1000;
 const MONSTERS = 'https://geezjonny.github.io/Geez3DVTT/sheets/data/monsters.json';
 const SQUARES = { Large: 2, Huge: 3, Gargantuan: 4 };   // everything else, and names not in the list, is 1
