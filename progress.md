@@ -1,6 +1,8 @@
 # Progress
 
 ## 2026-12-03
+- Tested 2.3.13 in the "Dungeons and Disney" room: ogre spawned 2x2, goblin 1x1; test tokens deleted. Earlier 1x1 spawns were likely cached `spawn.js`: wait 10 min after a release, then reload GM tabs.
+- Left: Huge/Gargantuan not tried live; two GM tabs spawning at once untested.
 - 2.3.13: spawner sizes tokens from the monster list (`spawn.js`, `spawn.test.mjs`). Names not in the list stay 1x1; spawns are not snapped to the grid.
 - 2.3.12: players no longer see roll animations on hidden tokens (`hp.js`, `background.html`); failed spawns show a notification (`spawn.js`); import panel explains "New scene" vs "Add to this scene".
 - Left: check 2.3.12 in the room. `water.test.mjs` still fails here.
