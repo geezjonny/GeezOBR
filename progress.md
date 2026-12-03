@@ -1,6 +1,8 @@
 # Progress
 
 ## 2026-12-03
+- 2.3.11: spawner reads each picture's real size (`spawn.js`, `spawn.test.mjs`); bigger-than-256px tokens could only be clicked near the top-left (confirmed on the pirate in the room).
+- Left: respawn the pirate in the room and check it.
 - 2.3.10: rolls now animate on the token picture instead of an oversized label (`hp.js`, `roll.test.mjs`).
 - Dry run in the "Dungeons and Disney" room (on 2.3.9): HP bar, weather and token spawn worked. Not tried: dd2vtt import, movement range.
 - Watch: two GM tabs may each handle a spawn request (untested).

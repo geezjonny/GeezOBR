@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+### Owlbear extension (2.3.11)
+- **Spawned tokens are clickable again:** large token pictures (the pirates among them) now spawn one square wide with the click area over the whole picture. Delete and respawn any broken ones.
+
 ### Owlbear extension (2.3.10)
 - **Rolls on the token picture:** a companion roll now tumbles on the token for a moment, then shows the total for 5 seconds (green for a natural 20, red for a natural 1). It scales with the map, replacing the oversized text bubble.
 

@@ -18,9 +18,12 @@ async function spawn(id, req) {
   const [w, h] = await Promise.all([OBR.viewport.getWidth(), OBR.viewport.getHeight()]);
   const mid = await OBR.viewport.inverseTransformPoint({ x: w / 2, y: h / 2 });
   const url = TOKENS + encodeURIComponent(token), name = pretty(token), cols = Math.ceil(Math.sqrt(count));
+  // Owlbear draws the file's real pixels, so the size has to be read from it: one cell = its longer side.
+  const pic = new Image(); pic.src = url; await pic.decode();
+  const pw = pic.naturalWidth, ph = pic.naturalHeight, px = Math.max(pw, ph);
   const items = [];
   for (let i = 0; i < count; i++) {
-    items.push(buildImage({ url, mime: 'image/png', width: 256, height: 256 }, { dpi: 256, offset: { x: 128, y: 128 } })
+    items.push(buildImage({ url, mime: 'image/png', width: pw, height: ph }, { dpi: px, offset: { x: pw / 2, y: ph / 2 } })
       .position({ x: mid.x + ((i % cols) - (cols - 1) / 2) * dpi, y: mid.y + (Math.floor(i / cols) - (Math.ceil(count / cols) - 1) / 2) * dpi })
       .layer('CHARACTER').name(count > 1 ? `${name} ${i + 1}` : name).build());
   }
