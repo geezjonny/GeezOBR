@@ -1,6 +1,7 @@
 // Token spawner: the GM picks a token in gm-companion.html, which pushes {token, count, at} to Firebase gmspawn/gaia.
 // The GM's OBR client turns each request into token images at the centre of the view, then deletes the request.
 import OBR, { buildImage } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
+import { live, dbFetch } from './db.js';
 const BASE = 'https://geezsheets-default-rtdb.firebaseio.com/gmspawn/gaia';
 const TOKENS = 'https://geezjonny.github.io/Geez3DVTT/token/';
 const MAX_AGE = 2 * 60 * 1000;
@@ -18,7 +19,7 @@ const pretty = (t) => t.replace(/\.png$/i, '').replace(/_/g, ' ').replace(/\b\w/
 
 async function spawn(id, req) {
   if (seen.has(id)) return; seen.add(id);
-  await fetch(`${BASE}/${id}.json`, { method: 'DELETE' }).catch(() => {});   // drop first so a reload never repeats it
+  await dbFetch(`${BASE}/${id}.json`, { method: 'DELETE' }).catch(() => {});   // drop first so a reload never repeats it
   const token = String(req?.token || '');
   if (Date.now() - (Number(req?.at) || 0) > MAX_AGE || (await OBR.player.getRole()) !== 'GM') return;
   if (!/^[\w\- ]+\.png$/i.test(token)) throw Error('that is not a token name');
@@ -43,13 +44,4 @@ async function spawn(id, req) {
 
 const run = (id, req) => spawn(id, req).catch((e) => OBR.notification.show(`Could not spawn ${req?.token}: ${e.message}`, 'ERROR'));
 
-export function startSpawn() {
-  const es = new EventSource(BASE + '.json');
-  const handle = (path, data) => {
-    if (path === '/') { for (const [k, v] of Object.entries(data || {})) run(k, v); return; }
-    const k = path.split('/').filter(Boolean)[0];
-    if (data && typeof data === 'object') run(k, data);
-  };
-  es.addEventListener('put', (ev) => { const { path, data } = JSON.parse(ev.data); handle(path, data); });
-  es.addEventListener('patch', (ev) => { const { path, data } = JSON.parse(ev.data); for (const [k, v] of Object.entries(data || {})) handle((path === '/' ? '' : path) + '/' + k, v); });
-}
+export const startSpawn = () => live('gmspawn/gaia', (all) => { for (const [id, req] of Object.entries(all || {})) run(id, req); });

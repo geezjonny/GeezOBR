@@ -1,9 +1,9 @@
 // Weather: the GM sets {type, intensity, wind} in gm-companion.html (Firebase gmweather/gaia); every client
 // draws it locally as one effect over the biggest map picture. Nothing is saved in the room.
 import OBR, { buildEffect } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
+import { live } from './db.js';
 
 export const WX = 'com.geezsheets/weather';
-const URL = 'https://geezsheets-default-rtdb.firebaseio.com/gmweather/gaia.json';
 const KINDS = { rain: 1, snow: 2, fog: 3, storm: 4 };
 
 const SHADER = `
@@ -94,13 +94,6 @@ const queue = () => { run = run.then(sync).catch((e) => console.warn('GeezSheets
 
 export function startWeather() {
   OBR.scene.items.onChange(queue); OBR.scene.grid.onChange(queue); OBR.scene.onReadyChange(queue);
-  const es = new EventSource(URL);   // reconnects by itself, first event is the full value
-  const set = (path, data) => {
-    if (path === '/') wx = data && typeof data === 'object' ? { ...data } : null;
-    else { wx = wx || {}; const k = path.split('/').filter(Boolean)[0]; if (data === null) delete wx[k]; else wx[k] = data; }
-    queue();
-  };
-  es.addEventListener('put', (ev) => { const { path, data } = JSON.parse(ev.data); set(path, data); });
-  es.addEventListener('patch', (ev) => { const { path, data } = JSON.parse(ev.data); for (const [k, v] of Object.entries(data || {})) set((path === '/' ? '' : path) + '/' + k, v); });
+  live('gmweather/gaia', (value) => { wx = value && typeof value === 'object' ? value : null; queue(); });
   queue();
 }

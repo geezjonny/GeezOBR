@@ -9,10 +9,10 @@ const OBR = { scene: { isReady: async () => true, grid: { getDpi: async () => 10
   getItems: async (f) => [...local.values()].filter(f), addItems: async (l) => l.forEach((i) => local.set(i.id, i)),
   deleteItems: async (ids) => ids.forEach((i) => local.delete(i)),
   updateItems: async (ids, f) => { const l = ids.map((i) => local.get(i)).filter(Boolean); f(l); for (const i of l) texts.push([i.text?.plainText ?? i.style.fillColor]); } } } };
-class ES { constructor(u) { this.url = u; } addEventListener(type, f) { if (type === 'put') push = (data) => f({ data: JSON.stringify({ path: '/', data }) }); } }
+const live = (_, f) => { push = f; };
 const src = readFileSync(new URL('./hp.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/export /g, '');
-const rollBubbles = new Function('OBR', 'buildShape', 'buildText', 'buildLabel', 'EventSource', 'feet', 'setTimeout',
-  src + '\nbyName = new Map([["jasmine", { id: "jasmine" }]]); return rollBubbles;')(OBR, build, build, build, ES, () => 30, (f, ms) => setTimeout(f, ms / 10));
+const rollBubbles = new Function('OBR', 'buildShape', 'buildText', 'buildLabel', 'live', 'feet', 'setTimeout',
+  src + '\nbyName = new Map([["jasmine", { id: "jasmine" }]]); return rollBubbles;')(OBR, build, build, build, live, () => 30, (f, ms) => setTimeout(f, ms / 10));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 rollBubbles(); push({}); await wait(60);
 push({ jasmine: { ts: Date.now(), total: 26, nat: 20 } }); await wait(400);

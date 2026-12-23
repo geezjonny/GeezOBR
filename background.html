@@ -2,10 +2,12 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>GeezSheets background</title></head>
 <body>
+<script src="../Geez3DVTT/js/firebase-config.js"></script>
 <script type="module">
 import OBR, { buildCurve, buildWall, buildLight, buildShape, buildPath } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
 import { reach, feet, plain } from './move.js';
 import { hpBars, rollBubbles, who } from './hp.js';
+import { startLogin } from './db.js';
 import { startWeather } from './weather.js';
 import { startSpawn } from './spawn.js';
 import { WATER, buildWaterEffect } from './water.js';
@@ -238,6 +240,7 @@ OBR.onReady(async () => {
   OBR.scene.onReadyChange(queueRange);
   queueRange();
 
+  startLogin(role === 'GM');
   // HP bars on PC tokens (hp.js)
   hpBars(role);
   rollBubbles(role);

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login</title>
+<style>html, body { margin: 0; background: #0f172a; }</style>
+<script src="../Geez3DVTT/js/firebase-config.js"></script>
+</head>
+<body>
+<script type="module">
+// Opened by db.js when the database wants a password. The background page notices the login by itself.
+import OBR from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
+import { login } from '../Geez3DVTT/js/login.js';
+document.documentElement.dataset.role = new URLSearchParams(location.search).has('gm') ? 'gm' : 'player';
+OBR.onReady(async () => { await login(); OBR.modal.close('com.geezsheets/login'); });
+</script>
+</body>
+</html>

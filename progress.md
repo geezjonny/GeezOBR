@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-23
+- 2.3.15: password login through Geez3DVTT's `js/login.js` (`db.js`, `login.html`); live reads through its `live.js` instead of our own streams. Not tried in a room.
+- Left: try it in the room once the final database rules are published (they are in Geez3DVTT). `water.test.mjs` still fails here.
+
 ## 2026-12-03
 - 2.3.14: spawner loads token pictures from Geez3DVtt `token/`; the battle map library moved there too (GeezSheets keeps its copies). Not tried in the room.
 - Open: loading the open OBR map in gm-companion (picture view or playable board).

@@ -1,10 +1,10 @@
 // HP bars on character tokens, back from 1.6 (minus the sheet popover / party panel): local items attached to
-// each PC token (every client draws its own, nothing is saved in the room), fed by a live Firebase stream.
+// each PC token (every client draws its own, nothing is saved in the room), fed live from Firebase.
 import OBR, { buildLabel, buildShape, buildText } from 'https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm';
 import { feet } from './move.js';
+import { live } from './db.js';
 
 const KEY = 'com.geezsheets/char';   // tokens linked by 1.x "Link token" still carry this: the sheet id
-const ENTITIES = 'https://geezsheets-default-rtdb.firebaseio.com/v2/worlds/gaia/entities.json';
 const TAG = 'com.geezsheets/hp', NO = ['ROTATION', 'VISIBLE', 'COPY', 'SCALE'];
 
 // HP bar colour: green, amber at half, red at a quarter, dark red when down
@@ -28,27 +28,6 @@ function party(all) {
         };
     }
     return out;
-}
-
-// Live copy of one Firebase path (REST event stream: a full copy first, then only the changes).
-function stream(url, cb) {
-    let all = {}, timer;
-    const set = (path, v) => {
-        const keys = path.split('/').filter(Boolean);
-        if (!keys.length) { all = v || {}; return; }
-        let o = all;
-        for (const k of keys.slice(0, -1)) o = (o[k] && typeof o[k] === 'object') ? o[k] : (o[k] = {});
-        if (v === null) delete o[keys.at(-1)]; else o[keys.at(-1)] = v;
-    };
-    const on = (patch) => (ev) => {
-        const { path, data } = JSON.parse(ev.data);
-        if (patch) for (const [k, v] of Object.entries(data || {})) set(path + '/' + k, v);
-        else set(path, data);
-        clearTimeout(timer); timer = setTimeout(() => cb(all), 150);
-    };
-    const es = new EventSource(url);   // reconnects by itself; a reconnect starts with a fresh full copy
-    es.addEventListener('put', on(false));
-    es.addEventListener('patch', on(true));
 }
 
 let pcs = {}, byName = new Map();
@@ -116,7 +95,7 @@ export function hpBars(role) {
         } catch (e) { console.warn('GeezSheets HP bars:', e); }
         finally { busy = false; if (again) { again = false; sync(); } }
     }
-    stream(ENTITIES, (all) => { pcs = party(all); byName = names(); sync(); });
+    live('v2/worlds/gaia/entities', (all) => { pcs = party(all); byName = names(); sync(); });
     OBR.scene.items.onChange(sync);
     OBR.scene.onReadyChange(sync);
 }
@@ -124,7 +103,7 @@ export function hpBars(role) {
 // Roll results on the token: companion.html publishes each character's latest roll to Firebase (gmroll/gaia/<sheet id>);
 // every client tumbles a number over the matching token's picture, then holds the result for a few seconds.
 // Drawn as a shape and text (not a label) so it is sized with the token at any zoom.
-const ROLLS = 'https://geezsheets-default-rtdb.firebaseio.com/gmroll/gaia.json', ROLLTAG = 'com.geezsheets/roll';
+const ROLLTAG = 'com.geezsheets/roll';
 const TUMBLES = 10, TICK = 90, HOLD = 5000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function rollBubbles(role) {
@@ -159,7 +138,7 @@ export function rollBubbles(role) {
         await sleep(HOLD);
         await OBR.scene.local.deleteItems([disc.id, num.id]);
     }
-    stream(ROLLS, (all) => {
+    live('gmroll/gaia', (all) => {
         for (const [id, r] of Object.entries(all || {})) {
             if (!r || typeof r !== 'object' || seen.get(id) === r.ts) continue;
             seen.set(id, r.ts);

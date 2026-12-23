@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23
+
+### Owlbear extension (2.3.15)
+- **Password login:** once the database is locked, a small window asks for the GM or player password, once per browser.
+
 ## 2026-12-03
 
 ### Owlbear extension (2.3.14)
